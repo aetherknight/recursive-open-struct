@@ -64,6 +64,23 @@ describe RecursiveOpenStruct do
       it { expect(ros.nested_h).not_to eq ros.nested_h.h }
     end # describe handling loops in the origin Hashes
 
+    describe 'handling a Hash that is used more than once' do
+      subject(:ros) { described_class.new(h) }
+
+      let(:shared) { { 'port' => 1 } }
+      let(:h) { { 'a' => shared, 'b' => shared, 'c' => { 'd' => shared } } }
+
+      it 'converts the keys everywhere' do
+        expect(ros.to_h).to eq(a: { port: 1 }, b: { port: 1 }, c: { d: { port: 1 } })
+      end
+
+      it 'does not change the original Hash or the other elements' do
+        ros.b.port = 2
+        expect(ros.c.d.port).to eq 1
+        expect(shared).to eq('port' => 1)
+      end
+    end
+
     it 'can modify a key of a sub-element' do
       h = { blah: { blargh: 'Brad' } }
       ros = described_class.new(h)
