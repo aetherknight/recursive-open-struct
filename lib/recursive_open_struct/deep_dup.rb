@@ -34,7 +34,11 @@ class RecursiveOpenStruct < OpenStruct
 
     def value_or_deep_dup(value, visited)
       obj_id = value.object_id
-      visited.include?(obj_id) ? value : deep_dup(value, visited << obj_id)
+      return value if visited.include?(obj_id)
+
+      # Only the parents of a value can form a loop, not its siblings
+      visited << obj_id
+      deep_dup(value, visited).tap { visited.delete(obj_id) }
     end
   end
 end
